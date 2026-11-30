@@ -400,12 +400,6 @@ function OrderSummaryTotals({ summary }: { summary: CartSummary }) {
           <span>Subtotal</span>
           <span>${summary.subtotal.toFixed(2)}</span>
         </div>
-        {summary.penDiscount > 0 && (
-          <div className="flex justify-between text-emerald-400">
-            <span>5+ Pen Discount</span>
-            <span>-${summary.penDiscount.toFixed(2)}</span>
-          </div>
-        )}
         <div className="flex justify-between">
           <span>Shipping</span>
           <span>{summary.freeShipping ? "Free" : `$${summary.shipping.toFixed(2)}`}</span>
@@ -417,12 +411,12 @@ function OrderSummaryTotals({ summary }: { summary: CartSummary }) {
             ? "Free shipping unlocked on this order."
             : `$${summary.freeShippingRemaining.toFixed(2)} away from free shipping.`}
         </p>
-        {summary.penDiscountApplied ? (
-          <p className="text-emerald-400">10% reusable pen discount applied.</p>
-        ) : summary.penQuantity > 0 ? (
+        {summary.penFreeShippingApplied ? (
+          <p className="text-emerald-400">5+ reusable pens: free shipping applied.</p>
+        ) : summary.penQuantity > 0 && !summary.freeShipping ? (
           <p>
-            Add {summary.penDiscountRemaining} more reusable pen
-            {summary.penDiscountRemaining === 1 ? "" : "s"} for 10% off.
+            Add {summary.penFreeShippingRemaining} more reusable pen
+            {summary.penFreeShippingRemaining === 1 ? "" : "s"} for free shipping.
           </p>
         ) : null}
       </div>

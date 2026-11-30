@@ -18,7 +18,7 @@ const defaultProducts = [
     tagline: "Precision-engineered metal pen",
     description:
       "Durable reusable injection pen with a premium metal body and adjustable dosing dial.",
-    price: 20,
+    price: 15,
     category: "Accessories",
     image: "pen",
     ingredients: ["Metal construction", "Adjustable dial", "Reusable design"],

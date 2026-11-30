@@ -3,8 +3,8 @@ import { createHash } from "crypto";
 
 export const SHIPPING_FEE = 10;
 export const FREE_SHIPPING_THRESHOLD = 50;
-export const PEN_DISCOUNT_MIN_QTY = 5;
-export const PEN_DISCOUNT_RATE = 0.1;
+// Ordering 5 or more reusable pens unlocks free shipping (no price discount).
+export const PEN_FREE_SHIPPING_MIN_QTY = 5;
 
 type CheckoutItemInput = {
   slug: string;
@@ -119,28 +119,23 @@ export async function calculateTrustedCart(
   const penQuantity = pricedItems
     .filter((item) => item.product_slug === "pen")
     .reduce((quantity, item) => quantity + item.quantity, 0);
-  const penDiscountApplies = penQuantity >= PEN_DISCOUNT_MIN_QTY;
-  const trustedItems = pricedItems.map((item) =>
-    penDiscountApplies && item.product_slug === "pen"
-      ? { ...item, unit_price: money(item.unit_price * (1 - PEN_DISCOUNT_RATE)) }
-      : item,
-  );
-  const subtotal = money(
-    trustedItems.reduce((sum, item) => sum + item.unit_price * item.quantity, 0),
-  );
-  const discount = money(merchandiseSubtotal - subtotal);
-  const shipping = merchandiseSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
+  const subtotal = merchandiseSubtotal;
+  const discount = 0;
+  const shipping =
+    merchandiseSubtotal >= FREE_SHIPPING_THRESHOLD || penQuantity >= PEN_FREE_SHIPPING_MIN_QTY
+      ? 0
+      : SHIPPING_FEE;
   const total = money(subtotal + shipping);
 
   return {
-    items: trustedItems,
+    items: pricedItems,
     merchandiseSubtotal,
     subtotal,
     discount,
     shipping,
     total,
     amountCents: cents(total),
-    cartHash: hashCart(trustedItems),
+    cartHash: hashCart(pricedItems),
   };
 }
 import { catalogOptions } from "../src/lib/catalog-options.js";

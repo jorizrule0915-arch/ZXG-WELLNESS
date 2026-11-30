@@ -437,7 +437,7 @@ function ProductDetail() {
                 </p>
                 {product.slug === "pen" && (
                   <>
-                    <p className="text-gold">Order 5 or more reusable pens and receive 10% off.</p>
+                    <p className="text-gold">Order 5 or more reusable pens and get free shipping.</p>
                     <p>
                       Choosing a pen?{" "}
                       <Link to="/reusable-pen-difference" className="text-gold hover:underline">

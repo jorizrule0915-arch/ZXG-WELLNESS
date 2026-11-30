@@ -98,13 +98,6 @@ function CartPage() {
               </div>
               <div className="space-y-3 text-sm">
                 <Row label="Subtotal" value={`${summary.subtotal.toFixed(2)}`} />
-                {summary.penDiscount > 0 && (
-                  <Row
-                    label="5+ pen discount"
-                    value={`-${summary.penDiscount.toFixed(2)}`}
-                    tone="success"
-                  />
-                )}
                 <Row
                   label="Shipping"
                   value={summary.freeShipping ? "Free" : `${summary.shipping.toFixed(2)}`}
@@ -117,12 +110,12 @@ function CartPage() {
                     ? "Free shipping unlocked on this order."
                     : `$${summary.freeShippingRemaining.toFixed(2)} away from free shipping.`}
                 </p>
-                {summary.penDiscountApplied ? (
-                  <p className="text-emerald-400">10% reusable pen discount applied.</p>
-                ) : summary.penQuantity > 0 ? (
+                {summary.penFreeShippingApplied ? (
+                  <p className="text-emerald-400">5+ reusable pens: free shipping applied.</p>
+                ) : summary.penQuantity > 0 && !summary.freeShipping ? (
                   <p>
-                    Add {summary.penDiscountRemaining} more reusable pen
-                    {summary.penDiscountRemaining === 1 ? "" : "s"} for 10% off.
+                    Add {summary.penFreeShippingRemaining} more reusable pen
+                    {summary.penFreeShippingRemaining === 1 ? "" : "s"} for free shipping.
                   </p>
                 ) : null}
               </div>

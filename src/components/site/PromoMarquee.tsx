@@ -1,5 +1,5 @@
 const promoMessages = [
-  "BIG SALE — 10% OFF WHEN YOU ORDER 5+ PENS",
+  "FREE SHIPPING WHEN YOU ORDER 5+ PENS",
   "FREE SHIPPING ON ALL ORDERS OVER $50",
 ] as const;
 

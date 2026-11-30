@@ -27,7 +27,7 @@ const products = [
     title: "GXZ Health and Wellness Reusable Injection Pen",
     description:
       "Shop the GXZ Health and Wellness reusable peptide injection pen with a durable metal body, color options, 3mL cartridge compatibility, and adjustable dial.",
-    price: "20.00",
+    price: "15.00",
   },
   {
     path: "/products/syringe",

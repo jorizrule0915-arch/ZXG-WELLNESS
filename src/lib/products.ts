@@ -56,16 +56,16 @@ type Row = {
 };
 
 const penColorVariants: ProductColorVariant[] = [
-  { label: "Blue", value: "blue", price: 20, image: penColorImages.blue, inStock: true },
-  { label: "Black", value: "black", price: 20, image: penColorImages.black, inStock: true },
-  { label: "Gold", value: "gold", price: 20, image: penColorImages.gold, inStock: true },
-  { label: "Gray", value: "gray", price: 20, image: penColorImages.gray, inStock: true },
-  { label: "Pink", value: "pink", price: 20, image: penColorImages.pink, inStock: true },
-  { label: "Purple", value: "purple", price: 20, image: penColorImages.purple, inStock: true },
-  { label: "Red", value: "red", price: 20, image: penColorImages.red, inStock: true },
-  { label: "Green", value: "green", price: 20, image: penColorImages.green, inStock: true },
-  { label: "Bronze", value: "bronze", price: 20, image: penColorImages.bronze, inStock: true },
-  { label: "Silver", value: "silver", price: 20, image: penColorImages.silver, inStock: true },
+  { label: "Blue", value: "blue", price: 15, image: penColorImages.blue, inStock: true },
+  { label: "Black", value: "black", price: 15, image: penColorImages.black, inStock: true },
+  { label: "Gold", value: "gold", price: 15, image: penColorImages.gold, inStock: true },
+  { label: "Gray", value: "gray", price: 15, image: penColorImages.gray, inStock: true },
+  { label: "Pink", value: "pink", price: 15, image: penColorImages.pink, inStock: true },
+  { label: "Purple", value: "purple", price: 15, image: penColorImages.purple, inStock: true },
+  { label: "Red", value: "red", price: 15, image: penColorImages.red, inStock: true },
+  { label: "Green", value: "green", price: 15, image: penColorImages.green, inStock: true },
+  { label: "Bronze", value: "bronze", price: 15, image: penColorImages.bronze, inStock: true },
+  { label: "Silver", value: "silver", price: 15, image: penColorImages.silver, inStock: true },
 ];
 
 const needleVariants: ProductVariant[] = [
@@ -237,7 +237,7 @@ export const localProducts: Product[] = [
     tagline: "Precision-engineered metal pen",
     description:
       "The GXZ reusable injection pen is built for repeat use with a durable metal body and a comfortable adjustable dosing dial. Designed to feel premium in hand while keeping daily use simple and dependable.",
-    price: 20,
+    price: 15,
     category: "Accessories",
     image: imageFor("pen"),
     ingredients: ["Metal construction", "Adjustable dial", "Reusable design"],

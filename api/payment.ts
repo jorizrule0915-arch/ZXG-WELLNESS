@@ -11,8 +11,6 @@ import { assertAccountCanPurchase } from "../server/account-security.js";
 
 const SHIPPING_FEE = 10;
 const FREE_SHIPPING_THRESHOLD = 50;
-const PEN_DISCOUNT_MIN_QTY = 5;
-const PEN_DISCOUNT_RATE = 0.1;
 
 const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
 
@@ -34,19 +32,19 @@ const localProducts: Array<TrustedProduct & { optionPrices?: Record<string, numb
   {
     slug: "pen",
     name: "GXZ Health and Wellness Reusable Injection Pen",
-    price: 20,
+    price: 15,
     active: true,
     optionPrices: {
-      Blue: 20,
-      Black: 20,
-      Gold: 20,
-      Gray: 20,
-      Pink: 20,
-      Purple: 20,
-      Red: 20,
-      Green: 20,
-      Bronze: 20,
-      Silver: 20,
+      Blue: 15,
+      Black: 15,
+      Gold: 15,
+      Gray: 15,
+      Pink: 15,
+      Purple: 15,
+      Red: 15,
+      Green: 15,
+      Bronze: 15,
+      Silver: 15,
     },
   },
   {

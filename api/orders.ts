@@ -17,9 +17,6 @@ import { assertAccountCanPurchase } from "../server/account-security.js";
 import { buildOrderGuidanceHtml, buildOrderGuidanceText } from "../server/order-guidance.js";
 
 const SHIPPING_FEE = 10;
-const FREE_SHIPPING_THRESHOLD = 50;
-const PEN_DISCOUNT_MIN_QTY = 5;
-const PEN_DISCOUNT_RATE = 0.1;
 
 const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
 
@@ -69,19 +66,19 @@ const localProducts: Array<TrustedProduct & { optionPrices?: Record<string, numb
   {
     slug: "pen",
     name: "GXZ Health and Wellness Reusable Injection Pen",
-    price: 20,
+    price: 15,
     active: true,
     optionPrices: {
-      Blue: 20,
-      Black: 20,
-      Gold: 20,
-      Gray: 20,
-      Pink: 20,
-      Purple: 20,
-      Red: 20,
-      Green: 20,
-      Bronze: 20,
-      Silver: 20,
+      Blue: 15,
+      Black: 15,
+      Gold: 15,
+      Gray: 15,
+      Pink: 15,
+      Purple: 15,
+      Red: 15,
+      Green: 15,
+      Bronze: 15,
+      Silver: 15,
     },
   },
   {
@@ -287,29 +284,11 @@ function getOrderEmailTotals(order: OrderEmail) {
       order.items.reduce((sum, item) => sum + Number(item.unit_price) * Number(item.quantity), 0) *
         100,
     ) / 100;
-  const penQuantity = order.items
-    .filter((item) => item.product_slug === "pen")
-    .reduce((quantity, item) => quantity + Number(item.quantity), 0);
-  const penDiscount =
-    Math.round(
-      (penQuantity >= PEN_DISCOUNT_MIN_QTY
-        ? order.items
-            .filter((item) => item.product_slug === "pen")
-            .reduce(
-              (sum, item) =>
-                sum +
-                Number(item.unit_price) *
-                  Number(item.quantity) *
-                  (PEN_DISCOUNT_RATE / (1 - PEN_DISCOUNT_RATE)),
-              0,
-            )
-        : 0) * 100,
-    ) / 100;
-  const merchandiseSubtotal = Math.round((discountedSubtotal + penDiscount) * 100) / 100;
+  const merchandiseSubtotal = discountedSubtotal;
   const orderTotal = Math.round(Number(order.total) * 100) / 100;
   const shipping = Math.round(Math.max(0, orderTotal - discountedSubtotal) * 100) / 100;
 
-  return { discountedSubtotal, penDiscount, merchandiseSubtotal, orderTotal, shipping };
+  return { discountedSubtotal, merchandiseSubtotal, orderTotal, shipping };
 }
 
 function buildOrderEmailHtml(order: OrderEmail) {
@@ -319,9 +298,8 @@ function buildOrderEmailHtml(order: OrderEmail) {
     day: "numeric",
   });
   const shortId = order.id.slice(0, 8).toUpperCase();
-  const { discountedSubtotal, penDiscount, merchandiseSubtotal, orderTotal, shipping } =
+  const { discountedSubtotal, merchandiseSubtotal, orderTotal, shipping } =
     getOrderEmailTotals(order);
-  const freeShippingApplies = shipping === 0 && merchandiseSubtotal >= FREE_SHIPPING_THRESHOLD;
   const shippingState = order.shipping_state ? `, ${escapeHtml(order.shipping_state)}` : "";
 
   const itemRows = order.items
@@ -386,9 +364,7 @@ function buildOrderEmailHtml(order: OrderEmail) {
 
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;border-collapse:collapse;">
                 ${summaryRow("Merchandise subtotal", formatMoney(merchandiseSubtotal))}
-                ${penDiscount > 0 ? summaryRow("Reusable pen discount", `-${formatMoney(penDiscount)}`) : ""}
-                ${penDiscount > 0 ? summaryRow("Subtotal after discount", formatMoney(discountedSubtotal)) : ""}
-                ${summaryRow(`Shipping${freeShippingApplies ? " ($50+ free shipping)" : ""}`, shipping === 0 ? "Free" : formatMoney(shipping))}
+                ${summaryRow("Shipping", shipping === 0 ? "Free" : formatMoney(shipping))}
                 ${summaryRow("Order total", formatMoney(orderTotal), true)}
               </table>
 
@@ -419,7 +395,7 @@ function buildOrderEmailText(order: OrderEmail) {
     day: "numeric",
   });
   const shortId = order.id.slice(0, 8).toUpperCase();
-  const { discountedSubtotal, penDiscount, merchandiseSubtotal, orderTotal, shipping } =
+  const { discountedSubtotal, merchandiseSubtotal, orderTotal, shipping } =
     getOrderEmailTotals(order);
   const shippingState = order.shipping_state ? `, ${order.shipping_state}` : "";
   const itemLines = order.items
@@ -439,7 +415,7 @@ Items ordered:
 ${itemLines}
 
 Merchandise subtotal: ${formatMoney(merchandiseSubtotal)}
-${penDiscount > 0 ? `Reusable pen discount: -${formatMoney(penDiscount)}\nSubtotal after discount: ${formatMoney(discountedSubtotal)}\n` : ""}Shipping: ${shipping === 0 ? "Free" : formatMoney(shipping)}
+Shipping: ${shipping === 0 ? "Free" : formatMoney(shipping)}
 Order total: ${formatMoney(orderTotal)}
 
 Shipping to:
@@ -464,26 +440,8 @@ function buildLegacyOrderEmailHtml(order: OrderEmail) {
   const discountedSubtotal = money(
     order.items.reduce((sum, item) => sum + Number(item.unit_price) * Number(item.quantity), 0),
   );
-  const penQuantity = order.items
-    .filter((item) => item.product_slug === "pen")
-    .reduce((quantity, item) => quantity + Number(item.quantity), 0);
-  const penDiscount = money(
-    penQuantity >= PEN_DISCOUNT_MIN_QTY
-      ? order.items
-          .filter((item) => item.product_slug === "pen")
-          .reduce(
-            (sum, item) =>
-              sum +
-              Number(item.unit_price) *
-                Number(item.quantity) *
-                (PEN_DISCOUNT_RATE / (1 - PEN_DISCOUNT_RATE)),
-            0,
-          )
-      : 0,
-  );
-  const merchandiseSubtotal = money(discountedSubtotal + penDiscount);
+  const merchandiseSubtotal = discountedSubtotal;
   const shipping = money(Math.max(0, orderTotal - discountedSubtotal));
-  const freeShippingApplies = shipping === 0 && merchandiseSubtotal >= FREE_SHIPPING_THRESHOLD;
   const shippingState = order.shipping_state ? `, ${escapeHtml(order.shipping_state)}` : "";
 
   const summaryRow = (label: string, value: string, color = "#f5f0e8") => `
@@ -567,9 +525,7 @@ function buildLegacyOrderEmailHtml(order: OrderEmail) {
                 </table>
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#111111" style="margin-top:22px;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;background-color:#111111;">
                   ${summaryRow("Merchandise Subtotal", `$${merchandiseSubtotal.toFixed(2)}`)}
-                  ${penDiscount > 0 ? summaryRow("Reusable Pen Discount", `-$${penDiscount.toFixed(2)}`, "#7ee787") : ""}
-                  ${penDiscount > 0 ? summaryRow("Subtotal After Discount", `$${discountedSubtotal.toFixed(2)}`) : ""}
-                  ${summaryRow(`Shipping${freeShippingApplies ? " ($50+ Free Shipping)" : ""}`, shipping === 0 ? "Free" : `$${shipping.toFixed(2)}`)}
+                  ${summaryRow("Shipping", shipping === 0 ? "Free" : `$${shipping.toFixed(2)}`)}
                   <tr>
                     <td bgcolor="#111111" style="padding:14px 0 0 0;border-top:1px solid #2a2a2a;font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:16px;letter-spacing:2px;text-transform:uppercase;color:#b8b0a4;text-align:right;">Total</td>
                     <td bgcolor="#111111" width="120" style="padding:14px 0 0 18px;border-top:1px solid #2a2a2a;font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:28px;color:#c9a84c;text-align:right;white-space:nowrap;">$${orderTotal.toFixed(2)}</td>

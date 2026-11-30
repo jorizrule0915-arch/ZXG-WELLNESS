@@ -29,8 +29,8 @@ export const cartItemKey = (item: Pick<CartItem, "slug" | "optionLabel">) =>
 
 export const SHIPPING_FEE = 10;
 export const FREE_SHIPPING_THRESHOLD = 50;
-export const PEN_DISCOUNT_MIN_QTY = 5;
-export const PEN_DISCOUNT_RATE = 0.1;
+// Ordering 5 or more reusable pens unlocks free shipping (no price discount).
+export const PEN_FREE_SHIPPING_MIN_QTY = 5;
 
 const money = (value: number) => Math.round(value * 100) / 100;
 
@@ -86,25 +86,18 @@ export function cartSummary(items: CartItem[]) {
   const penQuantity = items
     .filter((item) => item.slug === "pen")
     .reduce((quantity, item) => quantity + item.quantity, 0);
-  const penSubtotal = items
-    .filter((item) => item.slug === "pen")
-    .reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const penDiscount =
-    penQuantity >= PEN_DISCOUNT_MIN_QTY ? money(penSubtotal * PEN_DISCOUNT_RATE) : 0;
-  const discountedSubtotal = money(subtotal - penDiscount);
-  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
+  const penFreeShipping = penQuantity >= PEN_FREE_SHIPPING_MIN_QTY;
+  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD || penFreeShipping ? 0 : SHIPPING_FEE;
 
   return {
     subtotal,
     penQuantity,
-    penDiscount,
-    discountedSubtotal,
     shipping,
-    total: money(discountedSubtotal + shipping),
+    total: money(subtotal + shipping),
     freeShipping: shipping === 0,
     freeShippingRemaining: money(Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal)),
-    penDiscountApplied: penDiscount > 0,
-    penDiscountRemaining: Math.max(0, PEN_DISCOUNT_MIN_QTY - penQuantity),
+    penFreeShippingApplied: penFreeShipping,
+    penFreeShippingRemaining: Math.max(0, PEN_FREE_SHIPPING_MIN_QTY - penQuantity),
   };
 }
 
