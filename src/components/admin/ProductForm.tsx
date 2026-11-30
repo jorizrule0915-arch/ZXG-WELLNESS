@@ -620,7 +620,21 @@ export function ProductForm({ initial }: { initial?: ProductInput }) {
             required
             className={inputCls}
             value={form.price}
-            onChange={(e) => set("price", parseFloat(e.target.value) || 0)}
+            onChange={(e) => {
+              const nextPrice = parseFloat(e.target.value) || 0;
+              // Option prices that matched the old base price follow the new base price,
+              // so changing the price here also changes what each color/size charges.
+              setForm((f) => ({
+                ...f,
+                price: nextPrice,
+                options: f.options.map((option) => ({
+                  ...option,
+                  values: option.values.map((value) =>
+                    value.price === f.price ? { ...value, price: nextPrice } : value,
+                  ),
+                })),
+              }));
+            }}
           />
         </div>
         <div>
@@ -927,6 +941,24 @@ export function ProductForm({ initial }: { initial?: ProductInput }) {
                           value={val.value ?? ""}
                           onChange={(e) => updateOptionValue(oi, vi, { value: e.target.value })}
                           placeholder="blue"
+                        />
+                      </div>
+                      <div className="md:col-span-2">
+                        <label className="mb-1 block text-[9px] uppercase tracking-luxury text-muted-foreground">
+                          Price (USD) - leave blank to use the base price
+                        </label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          className="w-full bg-obsidian border border-gold/20 px-3 py-2 text-sm focus:border-gold focus:outline-none"
+                          value={val.price ?? ""}
+                          onChange={(e) =>
+                            updateOptionValue(oi, vi, {
+                              price: e.target.value === "" ? undefined : parseFloat(e.target.value),
+                            })
+                          }
+                          placeholder={form.price.toFixed(2)}
                         />
                       </div>
                       <div className="md:col-span-2">
